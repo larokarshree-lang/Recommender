@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineMatch | Intelligent Movie Recommender</title>
+  <style>
+    :root {
+      --bg-dark: #0f1117;
+      --card-bg: rgba(22, 27, 34, 0.85);
+      --accent: #e50914;
+      --accent-glow: rgba(229, 9, 20, 0.4);
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --border: rgba(240, 246, 252, 0.1);
+      --radius: 12px;
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1a1e29 0%, var(--bg-dark) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #ff4b4b, #ff8533);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.6rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: rgba(13, 17, 23, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 1rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px var(--accent-glow);
+      transition: var(--transition);
+    }
+
+    .btn-submit:hover {
+      background: #b80710;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--accent-glow);
+    }
+
+    /* Results Grid */
+    .results-heading {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .movie-card {
+      background: rgba(13, 17, 23, 0.7);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(240, 246, 252, 0.3);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    }
+
+    .movie-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .badge-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      background: rgba(240, 246, 252, 0.1);
+      color: #58a6ff;
+    }
+
+    .badge.industry {
+      background: rgba(229, 9, 20, 0.15);
+      color: #ff7b72;
+    }
+
+    .movie-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .movie-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 1rem;
+    }
+
+    .match-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .score {
+      font-weight: 700;
+      color: #3fb950;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>CineMatch AI</h1>
+      <p>Precision movie recommendations tailored to your mood, region, and style</p>
+    </header>
+
+    <div class="card">
+      <form id="recommendForm">
+        <div class="grid-2">
+          <!-- Sector / Region -->
+          <div class="form-group">
+            <label for="sector">Which industry or cinema sector?</label>
+            <select id="sector" required>
+              <option value="">Select an option...</option>
+              <option value="hollywood">Hollywood (Western / Global)</option>
+              <option value="bollywood">Bollywood (Indian Cinema)</option>
+              <option value="korean">Korean Cinema (K-Drama / Films)</option>
+              <option value="anime">Anime / Japanese Cinema</option>
+            </select>
+          </div>
+
+          <!-- Genre -->
+          <div class="form-group">
+            <label for="genre">Preferred Genre</label>
+            <select id="genre" required>
+              <option value="">Select a genre...</option>
+              <option value="action">Action / High Octane</option>
+              <option value="scifi">Sci-Fi / Mind-Bending</option>
+              <option value="thriller">Psychological Thriller / Mystery</option>
+              <option value="romance">Romance / Drama</option>
+              <option value="comedy">Comedy / Feel Good</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Mood -->
+          <div class="form-group">
+            <label for="mood">What vibe are you in the mood for?</label>
+            <select id="mood" required>
+              <option value="">Select mood...</option>
+              <option value="intense">Intense & Fast-Paced</option>
+              <option value="thoughtful">Thought-Provoking & Deep</option>
+              <option value="emotional">Emotional & Heartwarming</option>
+              <option value="dark">Dark & Gritty</option>
+            </select>
+          </div>
+
+          <!-- Recently Watched -->
+          <div class="form-group">
+            <label for="recentMovie">A movie you recently watched & liked</label>
+            <input type="text" id="recentMovie" placeholder="e.g., Inception, Parasite, RRR..." />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Generate Recommendations</button>
+      </form>
+    </div>
+
+    <!-- Recommendations Output -->
+    <div id="resultsSection" style="display: none;">
+      <h2 class="results-heading">Top Recommendations for You</h2>
+      <div class="results-grid" id="recommendationsGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    // Integrated Dataset
+    const movieDatabase = [
+      // Hollywood
+      { title: "Inception", sector: "hollywood", genre: "scifi", mood: "thoughtful", desc: "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea.", year: 2010 },
+      { title: "Interstellar", sector: "hollywood", genre: "scifi", mood: "thoughtful", desc: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.", year: 2014 },
+      { title: "John Wick", sector: "hollywood", genre: "action", mood: "intense", desc: "An ex-hit-man comes out of retirement to track down the gangsters that took everything from him.", year: 2014 },
+      { title: "The Dark Knight", sector: "hollywood", genre: "action", mood: "dark", desc: "When the menace known as the Joker wreaks havoc and chaos on Gotham, Batman must accept one of the greatest tests.", year: 2008 },
+      { title: "Shutter Island", sector: "hollywood", genre: "thriller", mood: "dark", desc: "A U.S. Marshal investigates the disappearance of a murderer who escaped from a hospital for the criminally insane.", year: 2010 },
+      { title: "La La Land", sector: "hollywood", genre: "romance", mood: "emotional", desc: "While navigating their careers in Los Angeles, a pianist and an actress fall in love while attempting to reconcile their aspirations.", year: 2016 },
+
+      // Bollywood
+      { title: "RRR", sector: "bollywood", genre: "action", mood: "intense", desc: "A fearless warrior and an ambitious officer in the 1920s British Raj forge an epic friendship before revealing their missions.", year: 2022 },
+      { title: "Tumbbad", sector: "bollywood", genre: "thriller", mood: "dark", desc: "A mythological horror following three generations of a family facing the consequences of greed and a cursed entity.", year: 2018 },
+      { title: "3 Idiots", sector: "bollywood", genre: "comedy", mood: "thoughtful", desc: "Two friends search for their long-lost companion while revisiting their college days and unconventional perspective on education.", year: 2009 },
+      { title: "Andhadhun", sector: "bollywood", genre: "thriller", mood: "dark", desc: "A series of mysterious events unfold after a blind pianist unintentionally reports a murder he witnessed.", year: 2018 },
+      { title: "Swades", sector: "bollywood", genre: "romance", mood: "emotional", desc: "A successful Indian scientist at NASA returns to an Indian village to find his nanny and rediscovers his roots.", year: 2004 },
+
+      // Korean
+      { title: "Parasite", sector: "korean", genre: "thriller", mood: "dark", desc: "Greed and class discrimination threaten the newly formed symbiotic relationship between the wealthy Park family and the destitute Kim clan.", year: 2019 },
+      { title: "Train to Busan", sector: "korean", genre: "action", mood: "intense", desc: "While a zombie virus breaks out in South Korea, passengers struggle to survive on the train from Seoul to Busan.", year: 2016 },
+      { title: "Memories of Murder", sector: "korean", genre: "thriller", mood: "thoughtful", desc: "In 1986 South Korea, two detectives struggle with the case of multiple young women being found raped and murdered.", year: 2003 },
+      { title: "Past Lives", sector: "korean", genre: "romance", mood: "emotional", desc: "Two deeply connected childhood friends are reunited in New York for one fateful week as they confront destiny and love.", year: 2023 },
+
+      // Anime / Japanese
+      { title: "Your Name", sector: "anime", genre: "romance", mood: "emotional", desc: "Two teenagers share a profound, magical connection upon discovering they are swapping bodies across time and distance.", year: 2016 },
+      { title: "Akira", sector: "anime", genre: "scifi", mood: "intense", desc: "A secret military project endangers Neo-Tokyo when it turns a biker gang member into a rampaging psychic psychopath.", year: 1988 },
+      { title: "Perfect Blue", sector: "anime", genre: "thriller", mood: "dark", desc: "A pop-singer turned actress sheds her innocent image, leading to a breakdown of her reality as a stalker tracks her.", year: 1997 }
+    ];
+
+    document.getElementById("recommendForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const sector = document.getElementById("sector").value;
+      const genre = document.getElementById("genre").value;
+      const mood = document.getElementById("mood").value;
+      const recent = document.getElementById("recentMovie").value.trim().toLowerCase();
+
+      // Recommendation Scoring Logic
+      const scoredMovies = movieDatabase.map(movie => {
+        let score = 0;
+
+        if (movie.sector === sector) score += 40;
+        if (movie.genre === genre) score += 35;
+        if (movie.mood === mood) score += 25;
+
+        // Proximity bonus if recent input shares genre/title keywords
+        if (recent && movie.title.toLowerCase().includes(recent)) {
+          score -= 50; // Deprioritize the movie they already watched
+        }
+
+        return { ...movie, score };
+      });
+
+      // Sort descending by score
+      scoredMovies.sort((a, b) => b.score - a.score);
+
+      // Take top 3 recommendations
+      const topMatches = scoredMovies.slice(0, 3);
+      renderResults(topMatches);
+    });
+
+    function renderResults(movies) {
+      const resultsSection = document.getElementById("resultsSection");
+      const grid = document.getElementById("recommendationsGrid");
+      grid.innerHTML = "";
+
+      movies.forEach(movie => {
+        const card = document.createElement("div");
+        card.className = "movie-card";
+        card.innerHTML = `
+          <div>
+            <div class="badge-container">
+              <span class="badge industry">${movie.sector}</span>
+              <span class="badge">${movie.genre}</span>
+            </div>
+            <h3 class="movie-title">${movie.title} (${movie.year})</h3>
+            <p class="movie-desc">${movie.desc}</p>
+          </div>
+          <div class="match-meta">
+            <span>Vibe: <strong>${movie.mood}</strong></span>
+            <span class="score">${movie.score}% Match</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      resultsSection.style.display = "block";
+      resultsSection.scrollIntoView({ behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
